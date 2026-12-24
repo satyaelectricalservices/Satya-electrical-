@@ -191,6 +191,15 @@
     .b-progress { background: #dbeafe; color: #1e40af; }
     .b-done { background: #dcfce7; color: #166534; }
 
+    /* Review Cards */
+    .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
     /* Notification Bell (Owner Only) */
     .notif-btn {
       position: relative;
@@ -227,6 +236,33 @@
       font-size: 13px;
     }
     .notif-item.unread { background: #eff6ff; border-radius: 8px; margin-bottom: 4px; }
+
+    /* Owner Top Bar (inside separate owner dashboard) */
+    .owner-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--navy-2);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .owner-menu-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
     /* Toast & Modal */
     #toast {
@@ -280,7 +316,7 @@
     </div>
   </header>
 
-  <!-- Slide-out Left Drawer -->
+  <!-- Slide-out Left Drawer (Customer) -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
   <aside id="sideDrawer" class="drawer hidden">
     <div class="drawer-head">
@@ -291,6 +327,7 @@
       <button type="button" class="drawer-link" onclick="showView('home'); closeDrawer();" data-hi="होम" data-en="Home">होम</button>
       <button type="button" class="drawer-link" onclick="showView('services'); closeDrawer();" data-hi="सेवाएँ" data-en="Services">सेवाएँ</button>
       <button type="button" class="drawer-link" onclick="showView('rates'); closeDrawer();" data-hi="रेट कार्ड" data-en="Rates">रेट कार्ड</button>
+      <button type="button" class="drawer-link" onclick="showView('track'); closeDrawer();" data-hi="बुकिंग स्टेटस देखें" data-en="Track Booking">बुकिंग स्टेटस देखें</button>
       <button type="button" class="drawer-link" onclick="showView('reviews'); closeDrawer();" data-hi="रिव्यू" data-en="Reviews">रिव्यू</button>
       <button type="button" class="drawer-link" onclick="showView('booking'); closeDrawer();" data-hi="बुकिंग / संपर्क" data-en="Booking / Contact">बुकिंग / संपर्क</button>
     </nav>
@@ -310,6 +347,26 @@
     </div>
   </aside>
 
+  <!-- Slide-out Left Drawer (Owner Separate Menu) -->
+  <div id="ownerDrawerBackdrop" class="drawer-backdrop hidden" onclick="closeOwnerDrawer()"></div>
+  <aside id="ownerDrawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong style="color:var(--navy-2);">👑 ओनर मेन्यू</strong>
+      <button type="button" class="icon-btn" onclick="closeOwnerDrawer()" aria-label="Close">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <button type="button" class="drawer-link active" data-otab="overview" onclick="switchOwnerTab('overview'); closeOwnerDrawer();" data-hi="📊 डैशबोर्ड ओवरव्यू" data-en="📊 Overview">📊 डैशबोर्ड ओवरव्यू</button>
+      <button type="button" class="drawer-link" data-otab="bookings" onclick="switchOwnerTab('bookings'); closeOwnerDrawer();" data-hi="📋 सभी बुकिंग्स" data-en="📋 All Bookings">📋 सभी बुकिंग्स</button>
+      <button type="button" class="drawer-link" data-otab="techs" onclick="switchOwnerTab('techs'); closeOwnerDrawer();" data-hi="👷 टेक्नीशियन मैनेज करें" data-en="👷 Manage Technicians">👷 टेक्नीशियन मैनेज करें</button>
+      <button type="button" class="drawer-link" data-otab="reviews" onclick="switchOwnerTab('reviews'); closeOwnerDrawer();" data-hi="⭐ रिव्यू मैनेज करें" data-en="⭐ Manage Reviews">⭐ रिव्यू मैनेज करें</button>
+      <button type="button" class="drawer-link" data-otab="settings" onclick="switchOwnerTab('settings'); closeOwnerDrawer();" data-hi="🔐 पासवर्ड व सेटिंग्स" data-en="🔐 Password & Settings">🔐 पासवर्ड व सेटिंग्स</button>
+    </nav>
+    <div style="margin-top:auto; display:grid; gap:8px;">
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeOwnerDrawer(); showView('home');" data-hi="वेबसाइट देखें" data-en="View Website">वेबसाइट देखें</button>
+      <button type="button" class="btn btn-sm btn-red" onclick="closeOwnerDrawer(); logoutOwner();" data-hi="लॉगआउट" data-en="Logout">लॉगआउट</button>
+    </div>
+  </aside>
+
   <!-- Main Content -->
   <main class="container">
 
@@ -321,6 +378,7 @@
         <p data-hi="तेज़, भरोसेमंद और तय रेट पर पंखा वाइंडिंग व इलेक्ट्रिकल रिपेयर सेवा — सिर्फ़ लखनऊ व इसके सभी कस्बों के लिए।" data-en="Fast, reliable, fixed-rate fan winding and electrical repair service — exclusively in Lucknow and its towns.">तेज़, भरोसेमंद और तय रेट पर पंखा वाइंडिंग व इलेक्ट्रिकल रिपेयर सेवा — सिर्फ़ लखनऊ व इसके सभी कस्बों के लिए।</p>
         <div class="btn-row">
           <button type="button" class="btn btn-yellow" onclick="showView('booking')" data-hi="अभी बुक करें" data-en="Book Now">अभी बुक करें</button>
+          <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.4);" onclick="showView('track')" data-hi="🔍 स्टेटस देखें" data-en="🔍 Track Status">🔍 स्टेटस देखें</button>
           <a class="btn btn-red" href="tel:+918960860460">📞 8960860460</a>
           <button type="button" class="btn btn-outline" onclick="copyPhone()" data-hi="नंबर कॉपी करें" data-en="Copy Number">नंबर कॉपी करें</button>
         </div>
@@ -345,11 +403,11 @@
       </div>
 
       <div class="card" style="margin-top:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
           <h3 data-hi="ग्राहक रिव्यू" data-en="Customer Reviews">ग्राहक रिव्यू</h3>
-          <button type="button" class="btn btn-sm btn-outline" onclick="showView('reviews')" data-hi="सभी रिव्यू देखें" data-en="View All">सभी रिव्यू देखें</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="showView('reviews')" data-hi="सभी रिव्यू देखें / लिखें" data-en="View / Write Reviews">सभी रिव्यू देखें / लिखें</button>
         </div>
-        <div id="homeReviewsPreview"></div>
+        <div id="homeReviewsPreview" class="review-grid"></div>
       </div>
     </section>
 
@@ -399,7 +457,20 @@
       </div>
     </section>
 
-    <!-- REVIEWS -->
+    <!-- TRACK BOOKING STATUS (Update 1) -->
+    <section id="view-track" class="hidden">
+      <div class="card">
+        <h2 style="margin-bottom:6px;" data-hi="🔍 अपनी बुकिंग का स्टेटस देखें" data-en="🔍 Track Your Booking Status">🔍 अपनी बुकिंग का स्टेटस देखें</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" data-hi="बुकिंग करते समय डाला गया 10-अंकीय मोबाइल नंबर दर्ज करें और अपनी बुकिंग का लाइव स्टेटस देखें।" data-en="Enter the 10-digit mobile number used during booking to check live status.">बुकिंग करते समय डाला गया 10-अंकीय मोबाइल नंबर दर्ज करें और अपनी बुकिंग का लाइव स्टेटस देखें।</p>
+        <form onsubmit="handleTrackBooking(event)" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <input id="trackMobileInput" class="input" type="tel" maxlength="10" placeholder="10-digit Mobile Number" style="flex:1; min-width:200px;" required />
+          <button type="submit" class="btn btn-navy" data-hi="स्टेटस देखें" data-en="Check Status">स्टेटस देखें</button>
+        </form>
+        <div id="trackBookingResults"></div>
+      </div>
+    </section>
+
+    <!-- REVIEWS (Update 3: Multiple Reviews Display) -->
     <section id="view-reviews" class="hidden">
       <div class="card">
         <h2 style="margin-bottom:12px;" data-hi="अपना अनुभव लिखें" data-en="Write a Review">अपना अनुभव लिखें</h2>
@@ -428,15 +499,15 @@
         </form>
       </div>
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
           <h3 data-hi="सभी रिव्यू" data-en="All Reviews">सभी रिव्यू</h3>
           <span id="avgRatingBadge" class="badge b-done"></span>
         </div>
-        <div id="allReviewsList"></div>
+        <div id="allReviewsList" class="review-grid"></div>
       </div>
     </section>
 
-    <!-- BOOKING (Strict Lucknow + 2-Step WhatsApp Confirmation) -->
+    <!-- BOOKING (Strict Lucknow + 2-Step WhatsApp Confirmation + Update 4: Custom Problem) -->
     <section id="view-booking" class="hidden">
       <div class="card">
         <h2 style="margin-bottom:6px;" data-hi="सर्विस बुक करें (केवल लखनऊ)" data-en="Book Service (Lucknow Only)">सर्विस बुक करें (केवल लखनऊ)</h2>
@@ -468,16 +539,23 @@
           <div class="grid-2">
             <div class="field">
               <label data-hi="सेवा चुनें *" data-en="Select Service *">सेवा चुनें *</label>
-              <select id="bkService" class="input">
+              <select id="bkService" class="input" onchange="toggleCustomProblemField()">
                 <option value="Ceiling Fan Winding|400">Ceiling Fan Winding (₹400)</option>
                 <option value="Farrata Fan Winding|350">Farrata Fan Winding (₹350)</option>
                 <option value="Service / Visit Charge|100">Service / Visit Charge (₹100)</option>
+                <option value="CUSTOM|0">अन्य दिक्कत (खुद लिखें) / Other Problem</option>
               </select>
             </div>
             <div class="field">
               <label data-hi="लखनऊ पिनकोड (226xxx अनिवार्य) *" data-en="Lucknow PIN Code (226xxx required) *">लखनऊ पिनकोड (226xxx अनिवार्य) *</label>
               <input id="bkPin" class="input" type="tel" maxlength="6" placeholder="e.g. 226010" required />
             </div>
+          </div>
+
+          <!-- Custom Problem Input Box (Update 4) -->
+          <div id="customProblemBox" class="field hidden">
+            <label data-hi="अपनी दिक्कत विस्तार से लिखें *" data-en="Describe Your Problem *">अपनी दिक्कत विस्तार से लिखें *</label>
+            <textarea id="bkCustomProblem" class="input" rows="2" placeholder="जैसे: स्विच बोर्ड जल गया है, MCB ट्रिप हो रही है, गीज़र या इन्वर्टर खराब है..."></textarea>
           </div>
 
           <div class="field">
@@ -510,7 +588,7 @@
       </div>
     </section>
 
-    <!-- OWNER DASHBOARD -->
+    <!-- OWNER DASHBOARD (Update 5: Separate Page + 3-Line Menu + Update 2: Owner Mark as Done) -->
     <section id="view-admin" class="hidden">
       <div id="adminLoginBox" class="card" style="max-width:440px; margin:20px auto;">
         <h2 style="margin-bottom:10px;" data-hi="ओनर लॉगिन" data-en="Owner Login">ओनर लॉगिन</h2>
@@ -527,30 +605,72 @@
       </div>
 
       <div id="adminDashboardArea" class="hidden">
-        <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <h2 data-hi="ओनर डैशबोर्ड" data-en="Owner Dashboard">ओनर डैशबोर्ड</h2>
-            <p style="font-size:13px; color:var(--muted);">SATYA Electrical Technician Service, Lucknow</p>
+        <!-- Owner Top Bar with 3-line Hamburger Menu -->
+        <div class="owner-topbar">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button type="button" class="owner-menu-btn" onclick="openOwnerDrawer()" aria-label="Owner Menu">☰ <span data-hi="मेन्यू" data-en="Menu">मेन्यू</span></button>
+            <div>
+              <div style="font-weight:800; font-size:17px;" data-hi="ओनर डैशबोर्ड" data-en="Owner Dashboard">ओनर डैशबोर्ड</div>
+              <div style="font-size:12px; opacity:0.85;">SATYA Electrical Technician Service</div>
+            </div>
           </div>
           <div class="btn-row">
             <button type="button" class="notif-btn" onclick="openOwnerNotifModal()" title="Owner Notifications">
               🔔 <span data-hi="अलर्ट" data-en="Alerts">अलर्ट</span>
               <span id="ownerNotifBadge" class="notif-count hidden">0</span>
             </button>
-            <button type="button" class="btn btn-sm btn-green" onclick="downloadBookingsCSV()">⬇️ Download CSV</button>
-            <button type="button" class="btn btn-sm btn-outline" onclick="showView('home')" data-hi="वेबसाइट देखें" data-en="View Website">वेबसाइट देखें</button>
             <button type="button" class="btn btn-sm btn-red" onclick="logoutOwner()" data-hi="लॉगआउट" data-en="Logout">लॉगआउट</button>
           </div>
         </div>
 
-        <div class="grid-3" style="margin-bottom:16px;">
-          <div class="stat-card"><div class="stat-val" id="statTotalBk">0</div><div class="stat-lbl" data-hi="कुल बुकिंग्स" data-en="Total Bookings">कुल बुकिंग्स</div></div>
-          <div class="stat-card"><div class="stat-val" id="statDoneBk">0</div><div class="stat-lbl" data-hi="पूरे हुए काम" data-en="Completed Jobs">पूरे हुए काम</div></div>
-          <div class="stat-card"><div class="stat-val" id="statEarnings">₹0</div><div class="stat-lbl" data-hi="कुल कमाई" data-en="Total Earnings">कुल कमाई</div></div>
+        <!-- Owner Tab 1: Overview -->
+        <div id="ownerTab-overview">
+          <div class="grid-3" style="margin-bottom:16px;">
+            <div class="stat-card"><div class="stat-val" id="statTotalBk">0</div><div class="stat-lbl" data-hi="कुल बुकिंग्स" data-en="Total Bookings">कुल बुकिंग्स</div></div>
+            <div class="stat-card"><div class="stat-val" id="statPendingBk">0</div><div class="stat-lbl" data-hi="पेंडिंग / चल रहे काम" data-en="Pending / Active">पेंडिंग / चल रहे काम</div></div>
+            <div class="stat-card"><div class="stat-val" id="statDoneBk">0</div><div class="stat-lbl" data-hi="पूरे हुए काम" data-en="Completed Jobs">पूरे हुए काम</div></div>
+            <div class="stat-card"><div class="stat-val" id="statEarnings">₹0</div><div class="stat-lbl" data-hi="कुल कमाई" data-en="Total Earnings">कुल कमाई</div></div>
+            <div class="stat-card"><div class="stat-val" id="statReviews">0</div><div class="stat-lbl" data-hi="कुल रिव्यू" data-en="Total Reviews">कुल रिव्यू</div></div>
+            <div class="stat-card"><div class="stat-val" id="statTechs">0</div><div class="stat-lbl" data-hi="टेक्नीशियन" data-en="Technicians">टेक्नीशियन</div></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:8px;" data-hi="त्वरित एक्शन" data-en="Quick Actions">त्वरित एक्शन</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;" data-hi="ऊपर ☰ मेन्यू बटन से आप अलग-अलग सेक्शन (बुकिंग्स, टेक्नीशियन, रिव्यू, सेटिंग्स) खोल सकते हैं।" data-en="Use the ☰ Menu button above to navigate between sections.">ऊपर ☰ मेन्यू बटन से आप अलग-अलग सेक्शन (बुकिंग्स, टेक्नीशियन, रिव्यू, सेटिंग्स) खोल सकते हैं।</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-navy" onclick="switchOwnerTab('bookings')" data-hi="📋 बुकिंग्स देखें" data-en="📋 View Bookings">📋 बुकिंग्स देखें</button>
+              <button type="button" class="btn btn-sm btn-green" onclick="downloadBookingsCSV()">⬇️ Download CSV</button>
+              <button type="button" class="btn btn-sm btn-yellow" onclick="switchOwnerTab('techs')" data-hi="👷 टेक्नीशियन जोड़ें" data-en="👷 Add Technician">👷 टेक्नीशियन जोड़ें</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="switchOwnerTab('reviews')" data-hi="⭐ रिव्यू देखें" data-en="⭐ Manage Reviews">⭐ रिव्यू देखें</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Manage Technicians -->
-        <div class="card">
+        <!-- Owner Tab 2: Bookings Table (with Assign to Owner & Mark as Done) -->
+        <div id="ownerTab-bookings" class="card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 data-hi="सभी बुकिंग्स" data-en="All Bookings">सभी बुकिंग्स</h3>
+            <button type="button" class="btn btn-sm btn-green" onclick="downloadBookingsCSV()">⬇️ Download CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Area / PIN</th>
+                  <th>Service / Problem</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Technician / Owner Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Owner Tab 3: Manage Technicians -->
+        <div id="ownerTab-techs" class="card hidden">
           <h3 style="margin-bottom:10px;" data-hi="टेक्नीशियन मैनेज करें" data-en="Manage Technicians">टेक्नीशियन मैनेज करें</h3>
           <form onsubmit="handleAddTech(event)" class="grid-3" style="margin-bottom:14px;">
             <input id="techNewName" class="input" type="text" placeholder="Technician Name" required />
@@ -575,29 +695,15 @@
           </div>
         </div>
 
-        <!-- Bookings Table -->
-        <div class="card">
-          <h3 style="margin-bottom:10px;" data-hi="सभी बुकिंग्स" data-en="All Bookings">सभी बुकिंग्स</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Customer</th>
-                  <th>Area / PIN</th>
-                  <th>Service</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Technician / Action</th>
-                </tr>
-              </thead>
-              <tbody id="adminBookingsBody"></tbody>
-            </table>
-          </div>
+        <!-- Owner Tab 4: Manage Reviews -->
+        <div id="ownerTab-reviews" class="card hidden">
+          <h3 style="margin-bottom:10px;" data-hi="⭐ रिव्यू मैनेज करें" data-en="⭐ Manage Reviews">⭐ रिव्यू मैनेज करें</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;" data-hi="यहाँ से आप किसी भी फ़र्ज़ी या गलत रिव्यू को हटा सकते हैं।" data-en="Delete any fake or unwanted review here.">यहाँ से आप किसी भी फ़र्ज़ी या गलत रिव्यू को हटा सकते हैं।</p>
+          <div id="ownerReviewsList"></div>
         </div>
 
-        <!-- Change Owner Password -->
-        <div class="card">
+        <!-- Owner Tab 5: Change Owner Password -->
+        <div id="ownerTab-settings" class="card hidden">
           <h3 style="margin-bottom:10px;" data-hi="ओनर पासवर्ड बदलें" data-en="Change Owner Password">ओनर पासवर्ड बदलें</h3>
           <form onsubmit="handleChangeOwnerPw(event)" class="grid-3">
             <input id="oldOwnerPw" class="input" type="password" placeholder="Current Password" required />
@@ -714,13 +820,14 @@
     const OWNER_PHONE = '8960860460';
     let currentLang = localStorage.getItem('satya_lang') || 'hi';
     let pendingBookingDraft = null;
+    let currentOwnerTab = 'overview';
 
     // In-memory live cache synced from Realtime Database
     let liveTechs = [];
     let liveBookings = [];
     let liveNotifs = [];
     let liveReviews = [
-      { name: 'Amit Singh', rating: 5, text: 'Gomti Nagar mein 1 ghante mein ceiling fan repair ho gaya. Fixed ₹400 rate!', date: 'Lucknow' }
+      { id: 'demo_1', name: 'Amit Singh', rating: 5, text: 'Gomti Nagar mein 1 ghante mein ceiling fan repair ho gaya. Fixed ₹400 rate!', date: 'Lucknow', createdAt: 1 }
     ];
 
     const LUCKNOW_LOCALITIES = [
@@ -754,6 +861,12 @@
       '1234567890','0987654321','9876543210','6789012345'
     ]);
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
     function getSession(key) {
       try {
         const val = sessionStorage.getItem(key);
@@ -781,14 +894,25 @@
         if (sessionStorage.getItem('satya_admin_logged') === 'true') renderAdminDashboard();
         const t = getSession('satya_tech_session');
         if (t && !document.getElementById('view-tech').classList.contains('hidden')) renderTechJobs(t);
+        // Refresh track results if visible
+        const trkMob = document.getElementById('trackMobileInput');
+        if (trkMob && trkMob.value.trim().length === 10 && !document.getElementById('view-track').classList.contains('hidden')) {
+          renderTrackResults(trkMob.value.trim());
+        }
       }, err => console.warn('bookings sync error:', err));
 
+      // Fixed: Read ALL reviews with keys so owner can delete individual reviews
       rtdb.ref('reviews').on('value', snap => {
         const data = snap.val();
-        if (data) {
-          liveReviews = Object.values(data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (data && typeof data === 'object') {
+          liveReviews = Object.entries(data)
+            .map(([key, val]) => ({ ...val, _key: key }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        } else {
+          liveReviews = [];
         }
         renderReviews();
+        if (sessionStorage.getItem('satya_admin_logged') === 'true') renderAdminDashboard();
       }, err => console.warn('reviews sync error:', err));
 
       rtdb.ref('notifications').on('value', snap => {
@@ -866,10 +990,10 @@
         list.innerHTML = liveNotifs.map(n => `
           <div class="notif-item ${n.read ? '' : 'unread'}">
             <div style="display:flex; justify-content:space-between; gap:8px;">
-              <strong>${n.title}</strong>
-              <span style="font-size:11px; color:var(--muted);">${n.time}</span>
+              <strong>${escapeHtml(n.title)}</strong>
+              <span style="font-size:11px; color:var(--muted);">${escapeHtml(n.time)}</span>
             </div>
-            <div style="font-size:13px; color:var(--navy); margin-top:2px;">${n.details}</div>
+            <div style="font-size:13px; color:var(--navy); margin-top:2px;">${escapeHtml(n.details)}</div>
           </div>
         `).join('');
       }
@@ -924,11 +1048,37 @@
       document.getElementById('drawerBackdrop').classList.add('hidden');
     }
 
+    // Owner Drawer (Update 5)
+    function openOwnerDrawer() {
+      document.getElementById('ownerDrawer').classList.remove('hidden');
+      document.getElementById('ownerDrawerBackdrop').classList.remove('hidden');
+    }
+    function closeOwnerDrawer() {
+      document.getElementById('ownerDrawer').classList.add('hidden');
+      document.getElementById('ownerDrawerBackdrop').classList.add('hidden');
+    }
+    function switchOwnerTab(tab) {
+      currentOwnerTab = tab;
+      ['overview', 'bookings', 'techs', 'reviews', 'settings'].forEach(t => {
+        const el = document.getElementById('ownerTab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#ownerDrawer .drawer-link[data-otab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-otab') === tab);
+      });
+      renderAdminDashboard();
+    }
+
     function showView(name) {
-      ['home', 'services', 'rates', 'reviews', 'booking', 'admin', 'tech'].forEach(v => {
+      ['home', 'services', 'rates', 'track', 'reviews', 'booking', 'admin', 'tech'].forEach(v => {
         const el = document.getElementById('view-' + v);
         if (el) el.classList.toggle('hidden', v !== name);
       });
+      // Hide customer header when owner is logged in and viewing separate owner dashboard
+      const isOwnerActive = (name === 'admin' && sessionStorage.getItem('satya_admin_logged') === 'true');
+      const mainHeader = document.querySelector('header');
+      if (mainHeader) mainHeader.classList.toggle('hidden', isOwnerActive);
+
       if (name === 'reviews' || name === 'home') renderReviews();
       if (name === 'admin') checkAdminAuthUI();
       if (name === 'tech') checkTechAuthUI();
@@ -967,7 +1117,10 @@
 
     function logoutOwner() {
       sessionStorage.removeItem('satya_admin_logged');
+      const mainHeader = document.querySelector('header');
+      if (mainHeader) mainHeader.classList.remove('hidden');
       checkAdminAuthUI();
+      showView('home');
     }
 
     // --- 100% Live Realtime Database Technician Login ---
@@ -1006,6 +1159,21 @@
       checkTechAuthUI();
     }
 
+    // Update 4: Toggle Custom Problem Box
+    function toggleCustomProblemField() {
+      const val = document.getElementById('bkService').value;
+      const box = document.getElementById('customProblemBox');
+      const txt = document.getElementById('bkCustomProblem');
+      if (val === 'CUSTOM|0') {
+        box.classList.remove('hidden');
+        txt.required = true;
+      } else {
+        box.classList.add('hidden');
+        txt.required = false;
+        txt.value = '';
+      }
+    }
+
     // Strict Lucknow Booking + 2-Step WhatsApp Confirmation
     function setAreaPin(area, pin) {
       document.getElementById('bkArea').value = area;
@@ -1016,7 +1184,16 @@
       e.preventDefault();
       const name = document.getElementById('bkName').value.trim();
       const mobile = document.getElementById('bkMobile').value.trim();
-      const [service, rateStr] = document.getElementById('bkService').value.split('|');
+      let [service, rateStr] = document.getElementById('bkService').value.split('|');
+      const customProblem = document.getElementById('bkCustomProblem').value.trim();
+      if (service === 'CUSTOM') {
+        if (customProblem.length < 3) {
+          return showToast(currentLang === 'hi' ? 'कृपया अपनी दिक्कत लिखें।' : 'Please describe your problem.');
+        }
+        service = 'अन्य: ' + customProblem;
+        rateStr = '0';
+      }
+
       const pin = document.getElementById('bkPin').value.trim();
       const area = document.getElementById('bkArea').value.trim();
       const address = document.getElementById('bkAddress').value.trim();
@@ -1036,11 +1213,12 @@
       }
 
       const draftId = 'BK' + Date.now().toString().slice(-6);
+      const priceLabel = Number(rateStr) > 0 ? `(₹${rateStr})` : '(जाँच के बाद तय / TBD)';
       const waMsg = encodeURIComponent(
         'SATYA Electrical Booking (Lucknow)\nID: ' + draftId +
         '\nName: ' + name +
         '\nMobile: ' + mobile +
-        '\nService: ' + service + ' (₹' + rateStr + ')' +
+        '\nService: ' + service + ' ' + priceLabel +
         '\nArea: ' + area +
         '\nPIN: ' + pin +
         '\nAddress: ' + address
@@ -1065,7 +1243,7 @@
       };
 
       document.getElementById('waDraftSummary').innerHTML =
-        `<strong>${name}</strong> (${mobile}) — ${service} (₹${rateStr})<br>${area}, PIN ${pin} — ${address}`;
+        `<strong>${escapeHtml(name)}</strong> (${escapeHtml(mobile)}) — ${escapeHtml(service)} ${priceLabel}<br>${escapeHtml(area)}, PIN ${escapeHtml(pin)} — ${escapeHtml(address)}`;
       document.getElementById('waConfirmBox').classList.remove('hidden');
       window.open(waUrl, '_blank');
       showToast(currentLang === 'hi' ? 'WhatsApp पर मैसेज भेजकर वापस आएँ और "बुकिंग पक्की करें" दबाएँ।' : 'Send WhatsApp message, then click Confirm Booking.');
@@ -1088,7 +1266,8 @@
         pendingBookingDraft = null;
         document.getElementById('waConfirmBox').classList.add('hidden');
         document.getElementById('bookingForm').reset();
-        showToast(currentLang === 'hi' ? 'बुकिंग दर्ज हो गई! ओनर जल्द ही संपर्क करेंगे।' : 'Booking submitted! Awaiting owner verification.');
+        toggleCustomProblemField();
+        showToast(currentLang === 'hi' ? 'बुकिंग दर्ज हो गई! आप "बुकिंग स्टेटस देखें" में ट्रैक कर सकते हैं।' : 'Booking submitted! Track it in Track Booking.');
       } catch (err) {
         showToast('Error: ' + err.message);
       }
@@ -1100,7 +1279,43 @@
       showToast(currentLang === 'hi' ? 'ड्राफ़्ट रद्द कर दिया गया।' : 'Draft cancelled.');
     }
 
-    // Reviews
+    // Update 1: Track Booking Status
+    function handleTrackBooking(e) {
+      e.preventDefault();
+      const mob = document.getElementById('trackMobileInput').value.trim();
+      if (!/^[6-9]\d{9}$/.test(mob)) {
+        return showToast(currentLang === 'hi' ? 'कृपया सही 10-अंकीय मोबाइल नंबर डालें।' : 'Enter a valid 10-digit mobile number.');
+      }
+      renderTrackResults(mob);
+    }
+    function getStatusText(status) {
+      if (status === 'completed') return currentLang === 'hi' ? '✅ काम पूरा हुआ (Completed)' : '✅ Completed';
+      if (status === 'in_progress') return currentLang === 'hi' ? '🛠️ काम चालू है (In Progress)' : '🛠️ In Progress';
+      if (status === 'pending') return currentLang === 'hi' ? '⏳ कन्फ़र्म / पेंडिंग (Confirmed)' : '⏳ Confirmed / Pending';
+      return currentLang === 'hi' ? '🕒 ओनर वेरिफ़िकेशन लंबित' : '🕒 Awaiting Verification';
+    }
+    function renderTrackResults(mob) {
+      const box = document.getElementById('trackBookingResults');
+      const matches = liveBookings.filter(b => String(b.mobile) === mob);
+      if (!matches.length) {
+        box.innerHTML = `<div class="notice">${currentLang === 'hi' ? 'इस मोबाइल नंबर पर अभी कोई बुकिंग नहीं मिली।' : 'No bookings found for this mobile number.'}</div>`;
+        return;
+      }
+      box.innerHTML = matches.map(b => `
+        <div class="card" style="background:#f8fafc; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong>#${escapeHtml(b.id)} — ${escapeHtml(b.service)}</strong>
+            <span class="badge ${b.status === 'completed' ? 'b-done' : b.status === 'in_progress' ? 'b-progress' : b.status === 'awaiting_verification' ? 'b-awaiting' : 'b-pending'}">${getStatusText(b.status)}</span>
+          </div>
+          <div style="font-size:13px; color:var(--muted); margin-top:6px;">📅 ${escapeHtml(b.date)} | 📍 ${escapeHtml(b.area)}</div>
+          <div style="font-size:13px; margin-top:4px;">💰 ${b.amount > 0 ? '₹' + escapeHtml(b.amount) : (currentLang === 'hi' ? 'जाँच के बाद तय' : 'TBD after inspection')}</div>
+          ${b.techName ? `<div style="font-size:13px; color:var(--navy-2); margin-top:4px;">👷 ${currentLang === 'hi' ? 'ज़िम्मेदारी' : 'Assigned to'}: <strong>${escapeHtml(b.techName)}</strong></div>` : ''}
+          ${b.doneNote ? `<div style="font-size:13px; color:var(--green); margin-top:4px;">📝 ${escapeHtml(b.doneNote)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Update 3: Multiple Reviews Display (Firebase push keeps every review)
     async function handleAddReview(e) {
       e.preventDefault();
       if (!rtdb) return showToast(currentLang === 'hi' ? 'Firebase कनेक्ट नहीं है।' : 'Firebase not connected.');
@@ -1114,30 +1329,41 @@
       try {
         await rtdb.ref('reviews').push(rev);
         e.target.reset();
-        showToast(currentLang === 'hi' ? 'रिव्यू जुड़ गया!' : 'Review added!');
+        showToast(currentLang === 'hi' ? 'रिव्यू जुड़ गया! अब सभी रिव्यू दिखेंगे।' : 'Review added!');
       } catch (err) {
         showToast('Error: ' + err.message);
       }
     }
     function renderReviews() {
-      const avg = (liveReviews.reduce((a, b) => a + b.rating, 0) / liveReviews.length).toFixed(1);
       const badge = document.getElementById('avgRatingBadge');
-      if (badge) badge.textContent = `⭐ ${avg} / 5 (${liveReviews.length})`;
-      const html = liveReviews.map(r => `
-        <div style="border-bottom:1px solid var(--border); padding:10px 0;">
-          <strong>${r.name}</strong> <span style="color:#eab308;">${'★'.repeat(r.rating)}</span>
-          <span style="font-size:12px; color:var(--muted);">(${r.date})</span>
-          <p style="font-size:14px; margin-top:4px;">${r.text}</p>
-        </div>
-      `).join('');
       const all = document.getElementById('allReviewsList');
       const home = document.getElementById('homeReviewsPreview');
-      if (all) all.innerHTML = html;
-      if (home) home.innerHTML = liveReviews.slice(0, 2).map(r => `
-        <div style="padding:6px 0; border-bottom:1px solid var(--border);">
-          <strong>${r.name}</strong> <span style="color:#eab308;">${'★'.repeat(r.rating)}</span> — <span style="font-size:13px;">${r.text}</span>
+
+      if (!liveReviews.length) {
+        if (badge) badge.textContent = '0 Reviews';
+        const emptyMsg = `<div style="color:var(--muted); font-size:13px;">${currentLang === 'hi' ? 'अभी कोई रिव्यू नहीं है। पहला रिव्यू आप लिखें!' : 'No reviews yet. Be the first to review!'}</div>`;
+        if (all) all.innerHTML = emptyMsg;
+        if (home) home.innerHTML = emptyMsg;
+        return;
+      }
+
+      const avg = (liveReviews.reduce((a, b) => a + (Number(b.rating) || 5), 0) / liveReviews.length).toFixed(1);
+      if (badge) badge.textContent = `⭐ ${avg} / 5 (${liveReviews.length} ${currentLang === 'hi' ? 'रिव्यू' : 'Reviews'})`;
+
+      const buildCard = r => `
+        <div class="review-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <strong>${escapeHtml(r.name)}</strong>
+            <span style="color:#eab308; font-size:14px;">${'★'.repeat(Number(r.rating) || 5)}${'☆'.repeat(5 - (Number(r.rating) || 5))}</span>
+          </div>
+          <p style="font-size:13.5px; margin-bottom:6px;">${escapeHtml(r.text)}</p>
+          <div style="font-size:11px; color:var(--muted);">${escapeHtml(r.date || '')}</div>
         </div>
-      `).join('');
+      `;
+
+      // Show ALL reviews on Reviews page, and up to 4 latest reviews on Home page
+      if (all) all.innerHTML = liveReviews.map(buildCard).join('');
+      if (home) home.innerHTML = liveReviews.slice(0, 4).map(buildCard).join('');
     }
 
     // Owner Dashboard
@@ -1145,42 +1371,75 @@
       const logged = sessionStorage.getItem('satya_admin_logged') === 'true';
       document.getElementById('adminLoginBox').classList.toggle('hidden', logged);
       document.getElementById('adminDashboardArea').classList.toggle('hidden', !logged);
+      const mainHeader = document.querySelector('header');
+      if (mainHeader && !document.getElementById('view-admin').classList.contains('hidden')) {
+        mainHeader.classList.toggle('hidden', logged);
+      }
       if (logged) {
-        renderAdminDashboard();
+        switchOwnerTab(currentOwnerTab);
         updateOwnerNotifBadge();
       }
     }
     function renderAdminDashboard() {
       const done = liveBookings.filter(b => b.status === 'completed');
+      const pendingOrActive = liveBookings.filter(b => b.status !== 'completed');
       const earnings = done.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
 
       document.getElementById('statTotalBk').textContent = liveBookings.length;
+      document.getElementById('statPendingBk').textContent = pendingOrActive.length;
       document.getElementById('statDoneBk').textContent = done.length;
       document.getElementById('statEarnings').textContent = '₹' + earnings;
+      document.getElementById('statReviews').textContent = liveReviews.length;
+      document.getElementById('statTechs').textContent = liveTechs.length;
 
       document.getElementById('techListBody').innerHTML = liveTechs.length ? liveTechs.map((t, i) => `
         <tr>
-          <td>${t.name}</td>
-          <td>${t.mobile}</td>
-          <td><span id="tpw-${i}">••••••</span> <button type="button" class="link-btn" onclick="toggleTechPw(${i}, '${t.password}')">Show</button></td>
-          <td><button type="button" class="btn btn-sm btn-red" onclick="removeTech('${t.mobile}')">Remove</button></td>
+          <td>${escapeHtml(t.name)}</td>
+          <td>${escapeHtml(t.mobile)}</td>
+          <td><span id="tpw-${i}">••••••</span> <button type="button" class="link-btn" onclick="toggleTechPw(${i}, '${escapeHtml(t.password)}')">Show</button></td>
+          <td><button type="button" class="btn btn-sm btn-red" onclick="removeTech('${escapeHtml(t.mobile)}')">Remove</button></td>
         </tr>
       `).join('') : '<tr><td colspan="4" style="color:var(--muted);">No technicians added yet.</td></tr>';
 
+      // Bookings table with Update 2: Assign to Owner & Mark as Done
       document.getElementById('adminBookingsBody').innerHTML = liveBookings.length ? liveBookings.map(b => `
         <tr>
-          <td>${b.date}</td>
-          <td><strong>${b.customerName}</strong><br>${b.mobile}</td>
-          <td>${b.area}</td>
-          <td>${b.service}</td>
-          <td>₹${b.amount}</td>
-          <td><span class="badge ${b.status === 'completed' ? 'b-done' : b.status === 'in_progress' ? 'b-progress' : b.status === 'awaiting_verification' ? 'b-awaiting' : 'b-pending'}">${b.status}</span></td>
+          <td>${escapeHtml(b.date)}</td>
+          <td><strong>${escapeHtml(b.customerName)}</strong><br>${escapeHtml(b.mobile)}</td>
+          <td>${escapeHtml(b.area)}<br><small style="color:var(--muted);">${escapeHtml(b.address)}</small></td>
+          <td>${escapeHtml(b.service)}</td>
+          <td>${b.amount > 0 ? '₹' + escapeHtml(b.amount) : 'TBD'}</td>
+          <td><span class="badge ${b.status === 'completed' ? 'b-done' : b.status === 'in_progress' ? 'b-progress' : b.status === 'awaiting_verification' ? 'b-awaiting' : 'b-pending'}">${escapeHtml(b.status)}</span></td>
           <td>
-            ${b.status === 'awaiting_verification' ? `<button type="button" class="btn btn-sm btn-green" onclick="confirmBookingByOwner('${b.id}')">Confirm</button><br>` : ''}
-            ${b.techName || '-'}${b.doneNote ? '<br><small>' + b.doneNote + '</small>' : ''}
+            <div style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
+              ${b.techName ? `<strong>${escapeHtml(b.techName)}</strong>` : '<span style="color:var(--muted);">-</span>'}
+              ${b.doneNote ? `<small style="color:var(--green);">${escapeHtml(b.doneNote)}</small>` : ''}
+              ${b.status === 'awaiting_verification' ? `<button type="button" class="btn btn-sm btn-green" onclick="confirmBookingByOwner('${escapeHtml(b.id)}')">Confirm</button>` : ''}
+              ${b.status !== 'completed' ? `<button type="button" class="btn btn-sm btn-navy" onclick="assignBookingToOwner('${escapeHtml(b.id)}')">Assign to Owner</button>` : ''}
+              ${b.status !== 'completed' ? `<button type="button" class="btn btn-sm btn-green" onclick="ownerMarkDone('${escapeHtml(b.id)}')">✅ Mark as Done</button>` : ''}
+            </div>
           </td>
         </tr>
       `).join('') : '<tr><td colspan="7" style="color:var(--muted);">No bookings yet.</td></tr>';
+
+      // Owner Reviews Tab (with Delete)
+      const ownerRevEl = document.getElementById('ownerReviewsList');
+      if (ownerRevEl) {
+        if (!liveReviews.length) {
+          ownerRevEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">No reviews yet.</div>';
+        } else {
+          ownerRevEl.innerHTML = liveReviews.map(r => `
+            <div class="review-card" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div style="flex:1;">
+                <strong>${escapeHtml(r.name)}</strong> <span style="color:#eab308;">${'★'.repeat(Number(r.rating) || 5)}</span>
+                <span style="font-size:11px; color:var(--muted);">(${escapeHtml(r.date || '')})</span>
+                <p style="font-size:13px; margin-top:4px;">${escapeHtml(r.text)}</p>
+              </div>
+              ${r._key ? `<button type="button" class="btn btn-sm btn-red" onclick="deleteReviewByOwner('${escapeHtml(r._key)}')">Delete</button>` : ''}
+            </div>
+          `).join('');
+        }
+      }
     }
     async function confirmBookingByOwner(id) {
       if (!rtdb) return;
@@ -1189,6 +1448,44 @@
         showToast('Booking verified & confirmed!');
       } catch (err) { showToast('Error: ' + err.message); }
     }
+    // Update 2: Owner personally takes job & marks done
+    async function assignBookingToOwner(id) {
+      if (!rtdb) return;
+      try {
+        await rtdb.ref('bookings/' + id).update({
+          status: 'in_progress',
+          techName: 'Owner (खुद)',
+          techMobile: OWNER_PHONE
+        });
+        showToast(currentLang === 'hi' ? 'बुकिंग ओनर को असाइन हो गई!' : 'Assigned to Owner!');
+      } catch (err) { showToast('Error: ' + err.message); }
+    }
+    async function ownerMarkDone(id) {
+      if (!rtdb) return;
+      const b = liveBookings.find(x => x.id === id);
+      const amtStr = prompt(currentLang === 'hi' ? 'फाइनल राशि (₹) दर्ज करें:' : 'Enter final amount (₹):', b ? b.amount : 0);
+      if (amtStr === null) return;
+      const finalAmt = Number(amtStr) || 0;
+      const note = prompt(currentLang === 'hi' ? 'काम का रिमार्क (जैसे: Done):' : 'Done remark:', 'Done by Owner');
+      try {
+        await rtdb.ref('bookings/' + id).update({
+          status: 'completed',
+          techName: (b && b.techName) ? b.techName : 'Owner (खुद)',
+          techMobile: (b && b.techMobile) ? b.techMobile : OWNER_PHONE,
+          amount: finalAmt,
+          doneNote: note || 'Done by Owner'
+        });
+        showToast(currentLang === 'hi' ? 'काम पूरा (Completed) मार्क हो गया!' : 'Marked as Done!');
+      } catch (err) { showToast('Error: ' + err.message); }
+    }
+    async function deleteReviewByOwner(key) {
+      if (!rtdb || !key) return;
+      try {
+        await rtdb.ref('reviews/' + key).remove();
+        showToast(currentLang === 'hi' ? 'रिव्यू हटाया गया।' : 'Review deleted.');
+      } catch (err) { showToast('Error: ' + err.message); }
+    }
+
     function toggleTechPw(i, pw) {
       const sp = document.getElementById('tpw-' + i);
       if (sp) sp.textContent = sp.textContent === '••••••' ? pw : '••••••';
@@ -1297,20 +1594,20 @@
       box.innerHTML = liveBookings.map(b => `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${b.customerName} — ${b.service}</strong>
-            <span class="badge ${b.status === 'completed' ? 'b-done' : b.status === 'in_progress' ? 'b-progress' : b.status === 'awaiting_verification' ? 'b-awaiting' : 'b-pending'}">${b.status}</span>
+            <strong>${escapeHtml(b.customerName)} — ${escapeHtml(b.service)}</strong>
+            <span class="badge ${b.status === 'completed' ? 'b-done' : b.status === 'in_progress' ? 'b-progress' : b.status === 'awaiting_verification' ? 'b-awaiting' : 'b-pending'}">${escapeHtml(b.status)}</span>
           </div>
-          <div style="font-size:13px; color:var(--muted); margin:6px 0;">📍 ${b.area}, ${b.address} | 📞 ${b.mobile}</div>
-          ${b.status === 'pending' ? `<button type="button" class="btn btn-sm btn-navy" onclick="startJob('${b.id}')">Start Job</button>` : ''}
+          <div style="font-size:13px; color:var(--muted); margin:6px 0;">📍 ${escapeHtml(b.area)}, ${escapeHtml(b.address)} | 📞 ${escapeHtml(b.mobile)}</div>
+          ${b.status === 'pending' ? `<button type="button" class="btn btn-sm btn-navy" onclick="startJob('${escapeHtml(b.id)}')">Start Job</button>` : ''}
           ${b.status === 'awaiting_verification' ? `<div style="font-size:12px; color:#9a3412;">ओनर वेरिफ़िकेशन लंबित (Awaiting Owner Verification)</div>` : ''}
           ${b.status === 'in_progress' ? `
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-              <input id="note-${b.id}" class="input" style="flex:1; min-width:140px;" placeholder="Done remark" value="Done" />
-              <input id="amt-${b.id}" class="input" style="width:110px;" type="number" value="${b.amount}" />
-              <button type="button" class="btn btn-sm btn-green" onclick="completeJob('${b.id}')">Complete Job</button>
+              <input id="note-${escapeHtml(b.id)}" class="input" style="flex:1; min-width:140px;" placeholder="Done remark" value="Done" />
+              <input id="amt-${escapeHtml(b.id)}" class="input" style="width:110px;" type="number" value="${escapeHtml(b.amount)}" />
+              <button type="button" class="btn btn-sm btn-green" onclick="completeJob('${escapeHtml(b.id)}')">Complete Job</button>
             </div>
           ` : ''}
-          ${b.status === 'completed' ? `<div style="font-size:13px; color:var(--green);">✅ Done by ${b.techName} — ₹${b.amount} (${b.doneNote})</div>` : ''}
+          ${b.status === 'completed' ? `<div style="font-size:13px; color:var(--green);">✅ Done by ${escapeHtml(b.techName)} — ₹${escapeHtml(b.amount)} (${escapeHtml(b.doneNote)})</div>` : ''}
         </div>
       `).join('');
     }
